@@ -1376,7 +1376,7 @@ class mf_custom_login
 
 			if(count($setting_custom_login_redirect_after_login) == 0 || isset($user_data->roles) && is_array($user_data->roles) && count(array_intersect($setting_fea_redirect_after_login, $user_data->roles)) > 0)
 			{*/
-				$post_url = get_permalink($setting_custom_login_redirect_after_login_page);
+				$post_url = esc_url(get_permalink($setting_custom_login_redirect_after_login_page));
 
 				if($post_url != '')
 				{
@@ -1730,7 +1730,7 @@ class mf_custom_login
 
 				if($post_id_registration > 0)
 				{
-					$registration_post_url = get_permalink($post_id_registration);
+					$registration_post_url = esc_url(get_permalink($post_id_registration));
 					$registration_post_url = str_replace(get_site_url(), "", $registration_post_url);
 
 					$direct_registration_link = $direct_link.(strpos($direct_link, "?") ? "&" : "?")."redirect_to=".$registration_post_url;
@@ -1912,7 +1912,7 @@ class mf_custom_login
 				list($url_old, $query_string) = explode("?", $url);
 			}
 
-			$url = get_permalink($post_id);
+			$url = esc_url(get_permalink($post_id));
 
 			if($has_questionmark && $query_string != '')
 			{
@@ -1977,7 +1977,7 @@ class mf_custom_login
 
 			if($post_id > 0)
 			{
-				$url = get_permalink($post_id);
+				$url = esc_url(get_permalink($post_id));
 			}
 		}
 
@@ -1990,7 +1990,7 @@ class mf_custom_login
 
 		if($post_id > 0)
 		{
-			$url = get_permalink($post_id);
+			$url = esc_url(get_permalink($post_id));
 		}
 
 		return $url;
