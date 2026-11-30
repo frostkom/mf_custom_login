@@ -2,12 +2,12 @@
 
 class mf_custom_login
 {
-	var $post_type = 'mf_login';
-	var $meta_prefix;
-	var $error;
-	var $login_send_hash;
-	var $username;
-	var $auth;
+	public $post_type = 'mf_login';
+	public $meta_prefix;
+	public $error;
+	public $login_send_hash;
+	public $username;
+	public $auth;
 
 	function __construct()
 	{
