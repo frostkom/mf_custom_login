@@ -1563,13 +1563,13 @@ class mf_custom_login
 		{
 			$meta_login_auth = get_user_meta($user->ID, 'meta_login_auth', true);
 
-			if($this->auth == $meta_login_auth)
+			if(!empty($this->auth) && !empty($meta_login_auth) && hash_equals($meta_login_auth, $this->auth))
 			{
 				$setting_custom_login_direct_link_expire = get_option('setting_custom_login_direct_link_expire');
 
-				if($setting_custom_login_direct_link_expire > 0)
+				if($setting_custom_login_direct_link_expire > 0 && strpos($meta_login_auth, '_') !== false)
 				{
-					list($meta_date, $rest) = explode("_", $meta_login_auth);
+					list($meta_date, $rest) = explode("_", $meta_login_auth, 2);
 
 					if($meta_date > date("YmdHis", strtotime("-".$setting_custom_login_direct_link_expire." minute")))
 					{
@@ -1641,17 +1641,23 @@ class mf_custom_login
 
 	function direct_link_url($data)
 	{
-		if(!isset($data['user_meta_exists'])){		$data['user_meta_exists'] = false;}
-		if(!isset($data['key'])){					$data['key'] = md5((defined('AUTH_SALT') ? AUTH_SALT : '').$data['user_data']->user_login.$data['user_data']->user_email);}
-		if(!isset($data['type'])){					$data['type'] = '';}
+		if(!isset($data['user_meta_exists'])){ $data['user_meta_exists'] = false; }
+		if(!isset($data['type'])){              $data['type'] = ''; }
 
 		if($data['user_meta_exists'] == false)
 		{
+			$random_token = bin2hex(random_bytes(32));
+
 			$setting_custom_login_direct_link_expire = get_option('setting_custom_login_direct_link_expire');
 
 			if($setting_custom_login_direct_link_expire > 0)
 			{
-				$data['key'] = date("YmdHis")."_".$data['key'];
+				$data['key'] = date("YmdHis")."_".$random_token;
+			}
+
+			else
+			{
+				$data['key'] = $random_token;
 			}
 
 			update_user_meta($data['user_data']->ID, 'meta_login_auth', $data['key']);
@@ -2010,13 +2016,16 @@ class mf_custom_login
 
 	function determine_current_user($user_id)
 	{
-		if(!($user_id > 0) && isset($_SERVER['PHP_AUTH_USER']) && $_SERVER['PHP_AUTH_USER'] != '' && isset($_SERVER['PHP_AUTH_PW']) && $_SERVER['PHP_AUTH_PW'] != '' && get_option('setting_custom_login_allow_server_auth') == 'yes')
+		if(!($user_id > 0) && !empty($_SERVER['PHP_AUTH_USER']) && !empty($_SERVER['PHP_AUTH_PW']) && get_option('setting_custom_login_allow_server_auth') == 'yes')
 		{
 			$user_data = get_user_by('login', $_SERVER['PHP_AUTH_USER']);
 
 			if(isset($user_data->ID) && $user_data->ID > 0)
 			{
-				$user_id = $user_data->ID;
+				if(wp_check_password($_SERVER['PHP_AUTH_PW'], $user_data->user_pass, $user_data->ID))
+				{
+					$user_id = $user_data->ID;
+				}
 			}
 		}
 
